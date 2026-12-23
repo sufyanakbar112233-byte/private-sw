@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillSwap Admin</title>
+<meta name="claude:search" content="An admin dashboard for a campus skill exchange prototype, showing sign-ups, cards on file, credits, commission, disputes and members from sample data. Cream and navy cards, bars and tables.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='18' fill='%23ECECE4'/%3E%3Cpath d='M44 24H20M26 17l-7 7 7 7M20 40h24M38 33l7 7-7 7' fill='none' stroke='%23253B63' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#F4F3EC;--cream:#ECECE4;--card:#FFFFFF;--ink:#253B63;--soft:#56688a;--line:#D8D6CC;--steel:#6E86AE;--ok:#0f7a55;--okbg:#e3f4ec;--warn:#9a5b00;--warnbg:#fbefd9;--bad:#b3261e;--badbg:#fbe4e2;--navy:#253B63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,4vw,36px)}h3{font-size:19px}
+p{margin:0}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:88px}label{display:grid;gap:5px;font-size:14px;font-weight:600;color:var(--soft)}
+:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.btn{min-height:44px;padding:9px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.cardx{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.neu{background:var(--cream);color:var(--soft)}
+.muted{color:var(--soft)}.small{font-size:14px}.grid{display:grid;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--soft);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media (prefers-color-scheme: dark){:root{--bg:#111827;--cream:#18223a;--card:#1b2742;--ink:#E9E8E0;--soft:#a9b6cf;--line:#2d3b5c;--steel:#8aa3cc;--ok:#4fd1a1;--okbg:#123a2e;--warn:#f2c066;--warnbg:#3d2e12;--bad:#ff8a80;--badbg:#3e1c1c}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px "Inter Tight",sans-serif;margin-right:auto;text-decoration:none;color:var(--ink)}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}.who select{width:auto;max-width:230px;min-height:40px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;scrollbar-width:thin}
+nav.tabs a{flex:none;padding:8px 14px;border-radius:99px;text-decoration:none;color:var(--soft);font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.bal{padding:4px 12px;border-radius:99px;background:var(--cream);font-weight:600;font-size:14px;white-space:nowrap}
+</style>
+<header>
+ <div class="wrap top">
+  <a class="brand" href="#overview"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#ECECE4" stroke="#D8D6CC"/><path d="M44 24H20M26 17l-7 7 7 7M20 40h24M38 33l7 7-7 7" fill="none" stroke="#253B63" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>NUST SkillSwap</a>
+  <span hidden class="bal" id="myBal">0 credits</span>
+  <label style="display:none" class="who" for="asUser">Viewing as <select id="asUser"></select></label>
+  <button hidden class="btn sm" id="openSignup" type="button">Sign up</button>
+ </div>
+ <nav class="wrap tabs" id="tabs" aria-label="Sections"></nav>
+</header>
+
+<main class="wrap" id="view" style="padding-block:28px 60px"></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;max-width:640px;width:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(20,30,50,.5)}
+.dlg{padding:24px;display:grid;gap:14px;max-height:88vh;overflow:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.demo{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:13px;font-weight:700}
+fieldset{border:1.5px dashed var(--line);border-radius:14px;padding:14px;display:grid;gap:12px;margin:0}
+legend{font-weight:700;padding:0 6px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink)}.chk input{width:22px;min-height:22px;margin-top:2px;flex:none}
+details{font-size:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;display:none;z-index:50;max-width:90vw}
+</style>
+<dialog id="signup" aria-labelledby="suTitle">
+ <form class="dlg" id="suForm" novalidate>
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><h2 id="suTitle" style="font-size:28px">Join SkillSwap</h2><button class="btn ghost sm" type="button" id="suClose" aria-label="Close">Close</button></div>
+  <p class="muted small">Teach what you know, learn what you don't. Membership is PKR 300 a month.</p>
+  <div class="two">
+   <label>Full name<input id="suName" required autocomplete="off"></label>
+   <label>NUST email<input id="suEmail" type="email" placeholder="name@student.nust.edu.pk" required autocomplete="off"></label>
+  </div>
+  <label>Department<select id="suDept"></select></label>
+  <div class="two">
+   <label>Skills I can teach<input id="suTeach" placeholder="e.g. Python, Calculus"></label>
+   <label>Skills I want to learn<input id="suLearn" placeholder="e.g. Figma, Public speaking"></label>
+  </div>
+  <fieldset>
+   <legend>Subscription billing (optional)</legend>
+   <span class="demo">Demo / non-PCI mock data</span>
+   <p class="small muted">This prototype never asks for a full card number or CVV. It keeps only the brand, the last 4 digits and the expiry, then makes a mock token.</p>
+   <div class="two">
+    <label>Card brand<select id="cBrand"><option>Visa</option><option>Mastercard</option><option>UnionPay</option><option>PayPak</option></select></label>
+    <label>Last 4 digits<input id="cLast4" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="4242"></label>
+    <label>Expiry (MM/YY)<input id="cExp" maxlength="5" placeholder="08/28"></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="cConsent"> I agree to be billed PKR 300 every month until I cancel.</label>
+   <details><summary>Developer note: going to production</summary>
+    <p class="small muted" style="margin-top:6px">Collect card details only inside the payment provider's hosted fields (Stripe Elements, PayFast's hosted checkout or JazzCash's tokenization page), so raw card numbers never reach your servers. Store only the provider's customer and payment-method IDs plus brand, last 4 and expiry, then create a recurring PKR 300 subscription through the provider's API and listen to its webhooks for renewals and failures.</p>
+   </details>
+  </fieldset>
+  <p class="small" id="suErr" style="color:var(--bad)" role="alert"></p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+   <button class="btn ghost" type="button" id="suSkip">Skip billing for now</button>
+   <button class="btn" type="submit">Create account</button>
+  </div>
+ </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<style>
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px;align-items:center;margin-bottom:34px}
+.hero h1{font-size:clamp(36px,5.5vw,52px);line-height:1.04}
+.vid{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--navy);color:#ECECE4;display:grid;place-items:center;text-align:center}
+.vid video{width:100%;height:100%;object-fit:cover;background:#000}
+.econ{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.big{font:700 34px "Inter Tight",sans-serif;line-height:1.1}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px}
+.flow div{padding:14px;border-radius:12px;background:var(--cream);font-size:15px}
+.sec{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pc{display:grid;gap:10px}.pc .row{display:flex;gap:10px;align-items:center}
+.av{width:44px;height:44px;border-radius:14px;background:var(--cream);display:grid;place-items:center;font-weight:700;flex:none}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{padding:2px 9px;border-radius:7px;background:var(--cream);font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end;margin-bottom:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px}
+.kpi .big{font-size:30px}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:90px 1fr 40px;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:5px;background:var(--steel)}
+.calc{display:grid;gap:8px;font-size:16px}.calc div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}
+</style>
+
+<script>
+{
+const CR_HRS=2,CR_PKR=1000,FEE=.10,SUB=300,KEY='skillswap-demo-v1';
+const DEPTS=['SEECS','NBS','SMME','S3H','NICE','NUST Law','ASAB','SNS','SCME','SADA'];
+const VIEWS=[['admin','Admin analytics']];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pkr=n=>'PKR '+Math.round(n).toLocaleString('en-PK');
+const tok=()=>'tok_demo_'+Math.random().toString(36).slice(2,10);
+
+function seed(){
+ const P=[
+ ['Ayesha Khan','SEECS',['Python','Data structures'],['Public speaking'],6,4.9,'Both',['Visa','4242','09/28']],
+ ['Hamza Malik','NBS',['Financial modelling','Excel'],['Python'],4,4.7,'Teacher'],
+ ['Fatima Zahra','SMME',['SolidWorks','AutoCAD'],['Figma UI design'],3,4.6,'Both'],
+ ['Bilal Ahmed','SEECS',['Machine learning'],['Financial modelling'],7,4.8,'Teacher',['Mastercard','5100','03/27']],
+ ['Zainab Hussain','S3H',['Public speaking','Debate'],['Excel'],2,4.5,'Both'],
+ ['Usman Tariq','NICE',['Structural analysis','ETABS'],['Python'],1,4.3,'Learner'],
+ ['Maryam Iqbal','NUST Law',['Contract drafting'],['Content writing'],5,4.9,'Teacher'],
+ ['Ali Raza','SNS',['Calculus','Linear algebra'],['Guitar'],8,4.8,'Teacher',['Visa','1881','12/27']],
+ ['Hira Saeed','ASAB',['Bioinformatics','Lab techniques'],['Machine learning'],3,4.4,'Both'],
+ ['Saad Qureshi','SMME',['Thermodynamics'],['Video editing'],2,4.2,'Learner'],
+ ['Areeba Shah','SADA',['Figma UI design','Sketching'],['Marketing analytics'],4,4.7,'Both'],
+ ['Hassan Javed','NBS',['Marketing analytics'],['Calculus'],5,4.6,'Teacher',['PayPak','7734','06/28']],
+ ['Mahnoor Akhtar','S3H',['Content writing','French'],['Contract drafting'],2,4.5,'Both'],
+ ['Omar Farooq','SEECS',['Video editing','Photography'],['Debate'],3,4.4,'Both'],
+ ['Sana Mirza','SCME',['Lab techniques','Chemistry'],['AutoCAD'],1,4.1,'Learner'],
+ ['Danish Rehman','NICE',['AutoCAD'],['Python'],4,4.5,'Both',['Visa','6011','01/29']],
+ ['Iqra Nadeem','ASAB',['Urdu calligraphy'],['Bioinformatics'],2,4.8,'Both'],
+ ['Talha Siddiqui','SNS',['Physics','Linear algebra'],['Financial modelling'],3,4.3,'Teacher'],
+ ['Laiba Aslam','NBS',['Excel','Accounting'],['Figma UI design'],2,4.6,'Both'],
+ ['Fahad Sheikh','SEECS',['Guitar','Web development'],['Calculus'],6,4.7,'Both',['Mastercard','2223','11/27']],
+ ['Noor Fatima','NUST Law',['Debate','Arabic'],['Photography'],1,4.4,'Learner'],
+ ['Rehan Abbasi','SMME',['3D printing'],['Machine learning'],2,4.2,'Learner']];
+ const users=P.map((p,i)=>({id:'u'+(i+1),name:p[0],dept:p[1],email:p[0].toLowerCase().replace(/ /g,'.')+'@student.nust.edu.pk',teaches:p[2],learns:p[3],credits:p[4],rating:p[5],role:p[6],joined:'2026-'+String(9+i%3).padStart(2,'0')+'-'+String(3+i).padStart(2,'0'),sub:!!p[7]||i%3===1,card:p[7]?{brand:p[7][0],last4:p[7][1],exp:p[7][2],token:'tok_demo_'+(1000+i*37).toString(36)+'x'+i}:null}));
+ const offers=[['u1','Python from zero','SEECS',1,'Mon, Wed evenings'],['u2','Financial modelling in Excel','NBS',1,'Weekends'],['u4','Intro to machine learning','SEECS',1.5,'Tue, Thu after 4 pm'],['u7','Contract drafting basics','NUST Law',1,'Friday afternoons'],['u8','Calculus problem sessions','SNS',1,'Daily after 5 pm'],['u11','Figma UI design','SADA',1,'Weekends'],['u12','Marketing analytics','NBS',1,'Mon to Wed'],['u3','SolidWorks for beginners','SMME',1,'Saturday mornings'],['u17','Urdu calligraphy','ASAB',1,'Sunday'],['u5','Public speaking practice','S3H',1,'Thu evenings']].map((o,i)=>({id:'o'+(i+1),teacher:o[0],title:o[1],dept:o[2],rate:o[3],avail:o[4]}));
+ const sessions=[{id:'s1',teacher:'u1',learner:'u6',skill:'Python',hours:2,credits:1,status:'completed',date:'2026-12-10'},{id:'s2',teacher:'u8',learner:'u20',skill:'Calculus',hours:2,credits:1,status:'escrow',date:'2026-12-19'},{id:'s3',teacher:'u2',learner:'u1',skill:'Financial modelling',hours:4,credits:2,status:'disputed',date:'2026-12-15'},{id:'s4',teacher:'u4',learner:'u9',skill:'Machine learning',hours:2,credits:1,status:'escrow',date:'2026-12-20'},{id:'s5',teacher:'u11',learner:'u19',skill:'Figma UI design',hours:2,credits:1,status:'completed',date:'2026-12-08'}];
+ const ledger=[{date:'2026-12-10',user:'u1',delta:1,note:'Taught Python to Usman Tariq'},{date:'2026-12-10',user:'u6',delta:-1,note:'Learned Python from Ayesha Khan'},{date:'2026-12-15',user:'u1',delta:-2,note:'Booked Financial modelling (held in escrow)'}];
+ const disputes=[{id:'d1',session:'s3',by:'u1',type:'Incomplete 2-hour session',notes:'Second session ended after 50 minutes. Chat screenshot attached.',status:'open',date:'2026-12-16'},{id:'d2',session:'s1',by:'u6',type:'Quality mismatch',notes:'Topics differed from the listing.',status:'resolved',resolution:'Released to teacher',date:'2026-12-11'}];
+ const withdrawals=[{id:'w1',user:'u8',credits:2,method:'Raast',status:'paid',date:'2026-12-05'},{id:'w2',user:'u4',credits:1,method:'JazzCash',status:'pending',date:'2026-12-18'}];
+ return {users,offers,sessions,ledger,disputes,withdrawals,me:'u1',n:100};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.users)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const U=id=>S.users.find(u=>u.id===id);
+const me=()=>U(S.me)||S.users[0];
+const nid=p=>p+(++S.n);
+const toast=t=>{const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)};
+const log=(user,delta,note)=>S.ledger.unshift({date:today(),user,delta,note});
+const initials=n=>n.split(' ').map(w=>w[0]).slice(0,2).join('');
+const cardPill=u=>u.card?`<span class="pill ok" title="Tokenized card on file">● Card on file</span>`:'';
+const stPill=s=>({completed:'<span class="pill ok">Completed</span>',escrow:'<span class="pill warn">In escrow</span>',disputed:'<span class="pill bad">Disputed</span>',refunded:'<span class="pill neu">Refunded</span>',split:'<span class="pill neu">Split</span>',open:'<span class="pill bad">Open</span>',review:'<span class="pill warn">Under review</span>',resolved:'<span class="pill ok">Resolved</span>',pending:'<span class="pill warn">Pending</span>',paid:'<span class="pill ok">Paid</span>'}[s]||s);
+const deptOpts=(sel,all)=>(all?'<option value="">All departments</option>':'')+DEPTS.map(d=>`<option${d===sel?' selected':''}>${d}</option>`).join('');
+const userOpts=(excl,sel)=>S.users.filter(u=>u.id!==excl).map(u=>`<option value="${u.id}"${u.id===sel?' selected':''}>${E(u.name)} · ${E(u.dept)}</option>`).join('');
+
+let vidURL=null,F={dept:'',teach:'',want:'',rating:'0',card:false};
+
+const V={
+admin(){const us=S.users,subs=us.filter(u=>u.sub).length,cards=us.filter(u=>u.card).length,esc=S.sessions.filter(s=>s.status==='escrow'||s.status==='disputed').reduce((a,s)=>a+s.credits,0),bal=us.reduce((a,u)=>a+u.credits,0),circ=bal+esc,earned=S.withdrawals.reduce((a,w)=>a+w.credits*CR_PKR*FEE,0),openD=S.disputes.filter(d=>d.status!=='resolved').length;
+ const byDept=DEPTS.map(d=>[d,us.filter(u=>u.dept===d).length]).filter(x=>x[1]),max=Math.max(...byDept.map(x=>x[1]));
+ const rows=us.filter(u=>!F.adminCard||u.card);
+ const K=[['Total sign-ups',us.length,''],['Card on file',cards,`${Math.round(cards/us.length*100)}% of members`],['Credits in circulation',circ.toFixed(1).replace('.0',''),`${esc} held in escrow`],['Projected withdrawal commission',pkr(circ*CR_PKR*FEE),'if every credit is cashed out'],['Commission earned',pkr(earned),`${S.withdrawals.length} withdrawals`],['Open disputes',openD,`${S.disputes.length} total`]];
+ return `
+<div class="sec"><div><h2>Admin analytics</h2><p class="muted">Sample data only. Not connected to the student app.</p></div><button class="btn ghost" data-reset type="button">Reset demo data</button></div>
+<div class="kpis">${K.map(k=>`<div class="cardx kpi"><div class="small muted">${k[0]}</div><div class="big">${k[1]}</div><div class="small muted">${k[2]}</div></div>`).join('')}</div>
+<div class="cols">
+ <div class="cardx"><h3 style="margin-bottom:14px">Members by department</h3><div class="bars">${byDept.map(([d,n])=>`<div class="bar"><span>${d}</span><i style="width:${n/max*100}%"></i><span>${n}</span></div>`).join('')}</div></div>
+</div>
+<div class="cardx" style="margin-top:20px"><div class="sec" style="margin-bottom:10px"><h3>Members and billing</h3><span class="demo">Tokenized mock data · no CVV stored</span><label class="chk"><input type="checkbox" id="aCard"${F.adminCard?' checked':''}> Card on file only</label></div>
+<div class="scroll">${table(['Name','Email','Dept','Card','Token','Credits'],rows.map(u=>[E(u.name),E(u.email),E(u.dept),u.card?`${cardPill(u)}<div class="small muted">${E(u.card.brand)} •••• ${E(u.card.last4)} · ${E(u.card.exp)}</div>`:'<span class="muted small">None</span>',u.card?`<code class="small">${E(u.card.token)}</code>`:'',u.credits]),1)}</div></div>`}
+};
+
+function table(h,rows,noStack){if(!rows.length)return '<p class="muted small" style="margin-top:10px">Nothing here yet.</p>';return `<div class="scroll"><table class="${noStack?'':'stack'}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+let cur='admin',pending=null;
+function render(){
+ if(!V[cur])cur='admin';
+ $('tabs').innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}"${k===cur?' aria-current="page"':''}>${l}</a>`).join('');
+ $('asUser').innerHTML=S.users.map(u=>`<option value="${u.id}"${u.id===S.me?' selected':''}>${E(u.name)}${u.card?' · card':''}</option>`).join('');
+ $('myBal').textContent=me().credits+' credit'+(me().credits==1?'':'s');
+ $('view').innerHTML=V[cur]();
+ after();save();
+}
+function after(){
+ if(cur==='withdraw'){const f=()=>{const c=Math.max(0,+$('wCr').value||0);$('wGross').textContent=pkr(c*CR_PKR);$('wFee').textContent='− '+pkr(c*CR_PKR*FEE);$('wNet').textContent=pkr(c*CR_PKR*(1-FEE))};$('wCr').oninput=f;f()}
+ if(cur==='spend'&&$('sOffer')){const f=()=>{const o=S.offers.find(x=>x.id===$('sOffer').value),q=Math.max(1,+$('sQty').value||1);$('sCost').textContent=o?`Cost: ${o.rate*q} credits for ${q*CR_HRS} hours. Internal fee: PKR 0.`:''};$('sOffer').onchange=f;$('sQty').oninput=f;f()}
+ if(cur==='match'){const bind=(id,k,ev='input')=>{$(id).addEventListener(ev,e=>{F[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;const pos=e.target.selectionStart;render();const el=$(id);el.focus();if(pos!=null&&el.setSelectionRange)try{el.setSelectionRange(pos,pos)}catch(x){}})};bind('fDept','dept','change');bind('fTeach','teach');bind('fWant','want');bind('fRating','rating','change');bind('fCard','card','change')}
+ if(cur==='admin')$('aCard').onchange=e=>{F.adminCard=e.target.checked;render()};
+ if(cur==='overview'){const fi=$('vidFile');fi.onchange=()=>{const f=fi.files[0];if(!f)return;if(vidURL)URL.revokeObjectURL(vidURL);vidURL=URL.createObjectURL(f);render();$('vidState').textContent='Loaded: '+f.name};const v=$('vid');if(v){const st=$('vidState');v.onplay=()=>st.textContent='Playing';v.onpause=()=>st.textContent='Paused at '+Math.floor(v.currentTime)+'s';v.onended=()=>st.textContent='Finished';v.onloadedmetadata=()=>{st.textContent='Ready · '+Math.round(v.duration)+'s';try{const c=document.createElement('canvas');c.width=640;c.height=360;v.currentTime=Math.min(1,v.duration/2);v.onseeked=()=>{try{c.getContext('2d').drawImage(v,0,0,640,360);v.poster=c.toDataURL('image/jpeg',.7)}catch(e){}v.onseeked=null;v.currentTime=0}}catch(e){}}}}
+}
+
+function route(){const h=location.hash.slice(1);cur=V[h]?h:'admin';render();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.act==='signup')openSU();
+ if(d.del){S.offers=S.offers.filter(o=>o.id!==d.del);toast('Offer removed');render()}
+ if(d.book){pending=d.book;location.hash='spend';if(cur==='spend')render()}
+ if(d.release){const s=S.sessions.find(x=>x.id===d.release);if(s&&s.status==='escrow'){s.status='completed';U(s.teacher).credits+=s.credits;log(s.teacher,s.credits,`Taught ${s.skill} to ${U(s.learner).name}`);toast(`${s.credits} credit${s.credits==1?'':'s'} released to ${U(s.teacher).name}`);render()}}
+ if(d.topup){const m=me(),n=+d.topup;m.credits+=n;log(m.id,n,`Top-up (demo) · ${pkr(n*CR_PKR)}${m.card?' charged to '+m.card.brand+' ••••'+m.card.last4:''}`);toast(`Added ${n} credit${n>1?'s':''}`);render()}
+ if('sub' in d){me().sub=true;toast('Subscribed at PKR 300/month (demo)');render()}
+ if(d.paid){const w=S.withdrawals.find(x=>x.id===d.paid);w.status='paid';toast('Marked as paid');render()}
+ if(d.res){const[id,a]=d.res.split(':'),t=S.disputes.find(x=>x.id===id),s=S.sessions.find(x=>x.id===t.session),T=U(s.teacher),L=U(s.learner);
+  if(a==='review')t.status='review';
+  else{const held=s.status==='disputed'||s.status==='escrow';
+   if(a==='refund'){if(held){L.credits+=s.credits;log(L.id,s.credits,`Refund from dispute: ${s.skill}`)}s.status='refunded';t.resolution='Credits refunded to learner'}
+   if(a==='split'){if(held){T.credits+=s.credits/2;L.credits+=s.credits/2;log(T.id,s.credits/2,`Dispute split: ${s.skill}`);log(L.id,s.credits/2,`Dispute split: ${s.skill}`)}s.status='split';t.resolution='Split 50/50'}
+   if(a==='release'){if(held){T.credits+=s.credits;log(T.id,s.credits,`Dispute released: ${s.skill}`)}s.status='completed';t.resolution='Released to teacher'}
+   t.status='resolved'}
+  toast('Dispute updated');render()}
+ if('reset' in d){S=seed();F={dept:'',teach:'',want:'',rating:'0',card:false};toast('Demo data reset');render()}
+});
+
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,m=me();
+ if(id==='offerForm'){const t=$('ofTitle').value.trim();if(!t)return toast('Add a title');S.offers.unshift({id:nid('o'),teacher:m.id,title:t,dept:$('ofDept').value,rate:Math.max(.5,+$('ofRate').value||1),avail:$('ofAvail').value.trim()});if(!m.teaches.includes(t))m.teaches.push(t);toast('Offer published');render()}
+ if(id==='earnForm'){const L=U($('eLearner').value),c=+$('eHours').value/CR_HRS;if(L.credits<c)return toast(`${L.name} only has ${L.credits} credits`);L.credits-=c;log(L.id,-c,`Booked ${$('eSkill').value} with ${m.name} (escrow)`);S.sessions.unshift({id:nid('s'),teacher:m.id,learner:L.id,skill:$('eSkill').value,hours:+$('eHours').value,credits:c,status:'escrow',date:$('eDate').value||today()});toast('Session logged. Credits are in escrow.');render()}
+ if(id==='spendForm'){const o=S.offers.find(x=>x.id===$('sOffer').value);if(!o)return;const q=Math.max(1,+$('sQty').value||1),c=o.rate*q;if(m.credits<c)return toast('Not enough credits. Top up or earn more.');m.credits-=c;log(m.id,-c,`Booked ${o.title} with ${U(o.teacher).name} (escrow)`);S.sessions.unshift({id:nid('s'),teacher:o.teacher,learner:m.id,skill:o.title,hours:q*CR_HRS,credits:c,status:'escrow',date:$('sDate').value||today()});pending=null;toast(`Booked. ${c} credit${c==1?'':'s'} held in escrow.`);render()}
+ if(id==='wForm'){const c=Math.floor(+$('wCr').value||0);if(c<1)return toast('Enter at least 1 credit');if(c>m.credits)return toast('You don\'t have that many credits');m.credits-=c;log(m.id,-c,`Withdrawal: ${pkr(c*CR_PKR*(1-FEE))} net via ${$('wMethod').value}`);S.withdrawals.unshift({id:nid('w'),user:m.id,credits:c,method:$('wMethod').value,status:'pending',date:today()});toast('Withdrawal requested');render()}
+ if(id==='dForm'){const s=S.sessions.find(x=>x.id===$('dSess').value);if(!s)return;s.status='disputed';S.disputes.unshift({id:nid('d'),session:s.id,by:m.id,type:$('dType').value,notes:$('dNotes').value.trim()||'No notes added.',status:'open',date:today()});toast('Dispute raised. Credits are frozen.');render()}
+ if(id==='suForm')doSignup(true);
+});
+
+$('asUser').onchange=e=>{S.me=e.target.value;render()};
+const dlg=$('signup');
+function openSU(){$('suDept').innerHTML=deptOpts('SEECS');$('suErr').textContent='';dlg.showModal?dlg.showModal():dlg.setAttribute('open','')}
+$('openSignup').onclick=openSU;$('suClose').onclick=()=>dlg.close();$('suSkip').onclick=()=>doSignup(false);
+function doSignup(withCard){const n=$('suName').value.trim(),em=$('suEmail').value.trim().toLowerCase(),err=$('suErr');
+ if(!n)return err.textContent='Enter your name.';
+ if(!/^[^\s@]+@([a-z0-9-]+\.)*(nust\.edu\.pk|[a-z]+\.edu\.pk)$/.test(em))return err.textContent='Use your NUST email (ending in .edu.pk).';
+ if(S.users.some(u=>u.email===em))return err.textContent='That email is already registered.';
+ let card=null;const l4=$('cLast4').value.trim(),ex=$('cExp').value.trim(),any=l4||ex||$('cConsent').checked;
+ if(withCard&&any){if(!/^\d{4}$/.test(l4))return err.textContent='Enter exactly the last 4 digits of the card.';if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(ex))return err.textContent='Enter the expiry as MM/YY.';if(!$('cConsent').checked)return err.textContent='Tick the billing consent box, or skip billing for now.';card={brand:$('cBrand').value,last4:l4,exp:ex,token:tok()}}
+ const sp=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+ const u={id:nid('u'),name:n,email:em,dept:$('suDept').value,teaches:sp($('suTeach').value),learns:sp($('suLearn').value),credits:0,rating:5,role:'New member',joined:today(),sub:!!card,card};
+ S.users.push(u);S.me=u.id;$('suForm').reset();dlg.close();toast(card?'Welcome! Subscription active with mock token.':'Welcome! You can add billing later.');render()}
+
+route();
+}
+</script>
+</body>
+</html>
